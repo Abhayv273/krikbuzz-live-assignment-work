@@ -1,0 +1,9 @@
+{
+  "name": "Krikbuzz Live — Real-Time Cricket Match Centre",
+  "short_name": "Krikbuzz Live",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "description": "Sub-second live cricket scoreboard, 2D on-ground view, predictions, moderated chat, and grounded AI."
+}
