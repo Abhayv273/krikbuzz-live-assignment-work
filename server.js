@@ -9,11 +9,11 @@ const mongoose = require("mongoose");
 const { WebSocketServer } = require("ws");
 const profanityFilter = require("leo-profanity");
 
-
-
 if (process.env.EXTRA_BLOCKED_WORDS) {
   profanityFilter.add(
-    process.env.EXTRA_BLOCKED_WORDS.split(',').map((w) => w.trim()).filter(Boolean)
+    process.env.EXTRA_BLOCKED_WORDS.split(",")
+      .map((w) => w.trim())
+      .filter(Boolean),
   );
 }
 
@@ -21,7 +21,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 // app.use(express.static(__dirname));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, "public")));
 
 const PORT = Number(process.env.PORT) || 4000;
 const JWT_SECRET = process.env.JWT_SECRET || "krikbuzz-super-secret-key";
@@ -411,9 +411,9 @@ function emitBallForMatch(matchId, forcedOutcome = null) {
   broadcastEvent(matchId, { type: "ball", ball: ballObj });
 
   // Persist to MongoDB asynchronously
-  BallModel.create(ballObj).catch((err) =>
-    console.error("Ball save error:", err.message),
-  );
+  BallModel.create(ballObj).catch((err) => {
+    if (err.code !== 11000) console.error("Ball save error:", err.message);
+  });
 
   // Non-blocking AI commentary upgrade
   if (GROQ_API_KEY) {
@@ -462,8 +462,8 @@ function emitBallForMatch(matchId, forcedOutcome = null) {
     [m.strikerIdx, m.nonStrikerIdx] = [m.nonStrikerIdx, m.strikerIdx];
   }
 
-  // Reset innings after 20 overs or 10 wickets
-  if (m.over >= 20 || m.wickets >= 10) {
+  // Reset innings after 6 overs or 10 wickets
+  if (m.over >= 6 || m.wickets >= 10) {
     const summaryPrompt = `${m.battingTeam} finished ${m.totalRuns}/${m.wickets} in ${m.over}.${m.ballInOver} overs.`;
     callLLM(
       "Summarize this cricket innings in 3 short bullet highlights.",
@@ -524,11 +524,9 @@ function requireAdmin(req, res, next) {
 //   res.sendFile(path.join(__dirname, "krikbuzz-live.html"));
 // });
 
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
-
-
 
 app.get("/api/health", (req, res) => {
   res.json({
@@ -564,17 +562,15 @@ app.post("/api/auth/signup", async (req, res) => {
       JWT_SECRET,
       { expiresIn: "7d" },
     );
-    res
-      .status(201)
-      .json({
-        token,
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-        },
-      });
+    res.status(201).json({
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -687,8 +683,8 @@ app.post("/api/matches/:id/chat", requireAuth, async (req, res) => {
   try {
     const matchId = req.params.id;
     const text = (req.body?.text || "").trim();
-    if (!text || text.length > 280) {
-      return res.status(400).json({ error: "Message must be 1-280 chars" });
+    if (!text || text.length > 300) {
+      return res.status(400).json({ error: "Message must be 1-300 chars" });
     }
 
     const now = Date.now();

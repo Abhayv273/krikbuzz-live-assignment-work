@@ -1,7 +1,7 @@
 // ==========================================
 // 1. MATCH CONFIGURATION & CLIENT STATE
 // ==========================================
-const MAX_OVERS = 5;
+const MAX_OVERS = 6;
 
 const TEAMS = {
   IND: {
@@ -199,21 +199,9 @@ function triggerStadiumAnimation(outcome) {
 
   const angle = Math.random() * Math.PI * 1.4 - Math.PI * 0.2;
   const dist =
-    outcome === 6
-      ? 0.45
-      : outcome === 4
-        ? 0.39
-        : outcome === 0
-          ? 0.14
-          : 0.28;
-  anim.targetX = Math.max(
-    0.08,
-    Math.min(0.92, 0.5 + Math.cos(angle) * dist),
-  );
-  anim.targetY = Math.max(
-    0.08,
-    Math.min(0.92, 0.42 + Math.sin(angle) * dist),
-  );
+    outcome === 6 ? 0.45 : outcome === 4 ? 0.39 : outcome === 0 ? 0.14 : 0.28;
+  anim.targetX = Math.max(0.08, Math.min(0.92, 0.5 + Math.cos(angle) * dist));
+  anim.targetY = Math.max(0.08, Math.min(0.92, 0.42 + Math.sin(angle) * dist));
 
   const fielders = TEAMS[state.bowlingTeamKey].fielders;
   let bestIdx = -1;
@@ -289,14 +277,7 @@ function drawStadium() {
   const rx = w * 0.45;
   const ry = h * 0.44;
 
-  const grad = ctx.createRadialGradient(
-    cx,
-    cy,
-    10,
-    cx,
-    cy,
-    Math.max(rx, ry),
-  );
+  const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(rx, ry));
   grad.addColorStop(0, "#065f46");
   grad.addColorStop(0.65, "#064e3b");
   grad.addColorStop(1, "#022c22");
@@ -344,12 +325,7 @@ function drawStadium() {
       : 0;
   ctx.fillStyle = "#f59e0b";
   for (let i = -1; i <= 1; i++) {
-    ctx.fillRect(
-      cx + i * 3 - 1 + scatter * i,
-      py + 4 - scatter * 0.5,
-      2,
-      6,
-    );
+    ctx.fillRect(cx + i * 3 - 1 + scatter * i, py + 4 - scatter * 0.5, 2, 6);
     ctx.fillRect(cx + i * 3 - 1, py + pitchH - 10, 2, 6);
   }
 
@@ -398,12 +374,7 @@ function drawStadium() {
     state.currentBowler.split(" ").pop(),
     w < 520 ? "" : "Bowl",
   );
-  drawPlayerDot(
-    cx,
-    py + 12,
-    "#34d399",
-    state.striker.split(" ").pop() + "*",
-  );
+  drawPlayerDot(cx, py + 12, "#34d399", state.striker.split(" ").pop() + "*");
   drawPlayerDot(
     cx - pitchW * 0.65,
     py + pitchH - 12,
@@ -486,8 +457,7 @@ function deliverBallToClient(ball, isReplayed = false) {
 
   updateScoreboardUI();
   updateFeedUI();
-  if (!isReplayed)
-    triggerStadiumAnimation(ball.isWicket ? "W" : ball.runs);
+  if (!isReplayed) triggerStadiumAnimation(ball.isWicket ? "W" : ball.runs);
 
   if (!clientEntry.commentary) {
     const delay = 1200 + Math.floor(Math.random() * 600);
@@ -514,10 +484,7 @@ function emitBall(forcedOutcome = null) {
     if (state.innings === 1) {
       state.target = state.runs + 1;
       renderInningsSummary();
-      showToast(
-        `1st Innings ended! Target: ${state.target} runs.`,
-        "info",
-      );
+      showToast(`1st Innings ended! Target: ${state.target} runs.`, "info");
       initInnings(2);
       return;
     } else {
@@ -560,8 +527,8 @@ function emitBall(forcedOutcome = null) {
   else if (runs === 6) state.overSixes++;
 
   const label = isWicket ? "W" : String(runs);
+  if (state.legalBalls % 6 === 1) state.last6 = [];
   state.last6.push(label);
-  if (state.last6.length > 6) state.last6.shift();
 
   const batter = state.striker;
   const bowler = state.currentBowler;
@@ -669,8 +636,7 @@ function toggleOffline() {
   } else {
     banner.classList.add("hidden");
     label.textContent = "Simulate Offline";
-    dot.className =
-      "relative w-2 h-2 rounded-full bg-emerald-400 live-dot";
+    dot.className = "relative w-2 h-2 rounded-full bg-emerald-400 live-dot";
 
     const missed = state.serverBalls
       .filter((b) => b.seq > state.lastClientSeq)
@@ -701,10 +667,7 @@ function toggleNotifications() {
     .classList.toggle("text-emerald-400", state.notificationsEnabled);
   document
     .getElementById("btn-notify")
-    .classList.toggle(
-      "border-emerald-400/40",
-      state.notificationsEnabled,
-    );
+    .classList.toggle("border-emerald-400/40", state.notificationsEnabled);
   showToast(
     state.notificationsEnabled
       ? "Wicket push alerts enabled!"
@@ -827,9 +790,7 @@ async function handleAuthSubmit(e) {
 
   try {
     const endpoint =
-      state.authMode === "signup"
-        ? "/api/auth/signup"
-        : "/api/auth/login";
+      state.authMode === "signup" ? "/api/auth/signup" : "/api/auth/login";
     const payload =
       state.authMode === "signup"
         ? { email, password, name }
@@ -903,11 +864,12 @@ function updateScoreboardUI() {
         if (b === "W")
           cls = "bg-amber-500 text-slate-950 border-amber-300 font-black";
         else if (b === "4" || b === "6")
-          cls =
-            "bg-emerald-500 text-slate-950 border-emerald-300 font-black";
+          cls = "bg-emerald-500 text-slate-950 border-emerald-300 font-black";
         return `<span class="w-6 h-6 shrink-0 rounded-full border text-[11px] flex items-center justify-center font-mono ${cls}">${b}</span>`;
       })
       .join("");
+  } else {
+    ticker.innerHTML = "";
   }
 
   const st = state.batterStats[state.striker] || { runs: 0, balls: 0 };
@@ -915,8 +877,7 @@ function updateScoreboardUI() {
   document.getElementById("striker-name").textContent = state.striker;
   document.getElementById("striker-stats").textContent =
     `${st.runs} (${st.balls})`;
-  document.getElementById("nonstriker-name").textContent =
-    state.nonStriker;
+  document.getElementById("nonstriker-name").textContent = state.nonStriker;
   document.getElementById("nonstriker-stats").textContent =
     `${ns.runs} (${ns.balls})`;
 
@@ -925,8 +886,7 @@ function updateScoreboardUI() {
     runs: 0,
     wickets: 0,
   };
-  document.getElementById("bowler-name").textContent =
-    state.currentBowler;
+  document.getElementById("bowler-name").textContent = state.currentBowler;
   document.getElementById("bowler-stats").textContent =
     `${formatOvers(bw.balls)} - ${bw.runs} - ${bw.wickets}`;
   document.getElementById("bowler-econ").textContent =
@@ -1122,8 +1082,7 @@ function scorePrediction(
 
 function updatePredictionUI() {
   const overNum = getNextOverToPredict();
-  document.getElementById("pred-over-badge").textContent =
-    `Over ${overNum}`;
+  document.getElementById("pred-over-badge").textContent = `Over ${overNum}`;
   document.getElementById("user-pred-score").textContent =
     `${state.userScore} pts`;
 
@@ -1204,9 +1163,7 @@ function appendChat(user, text, isYou = false) {
 // Locks chat input & Send button with a 30s countdown when user is muted
 function startChatMuteLock(seconds = 30) {
   const input = document.getElementById("chat-input");
-  const btn = input
-    ?.closest("form")
-    ?.querySelector('button[type="submit"]');
+  const btn = input?.closest("form")?.querySelector('button[type="submit"]');
   let left = seconds;
 
   clearInterval(window._chatMuteInterval);
@@ -1246,6 +1203,10 @@ async function sendChatMessage(e) {
   const input = document.getElementById("chat-input");
   const text = input.value.trim();
   if (!text) return;
+  if (text.length > 300) {
+    showToast("Message must be 300 characters or fewer.", "warn");
+    return;
+  }
 
   const token = state.token || "";
 
@@ -1385,10 +1346,7 @@ function startVoiceAsk() {
   const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    showToast(
-      "Voice recognition is not supported in this browser.",
-      "warn",
-    );
+    showToast("Voice recognition is not supported in this browser.", "warn");
     return;
   }
   const recognition = new SpeechRecognition();
