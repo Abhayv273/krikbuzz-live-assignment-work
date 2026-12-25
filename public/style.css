@@ -1,0 +1,152 @@
+/* Glassmorphism, Animations & Mobile Responsive Layout Rules */
+body {
+  background-color: #020617;
+  color: #f8fafc;
+  font-family: "Inter", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+.glass {
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.glass-strong {
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(52, 211, 153, 0.2);
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Live indicator pulse animation */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.live-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: #34d399;
+  animation: pulse-ring 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Feed & chat entry animation */
+@keyframes slide-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-feed {
+  animation: slide-in-top 0.35s ease-out forwards;
+}
+
+/* Safe-area & responsive container sizing */
+main {
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom)) !important;
+}
+header.sticky {
+  padding-top: env(safe-area-inset-top);
+}
+#conn-status {
+  display: block;
+  max-width: 104px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#auth-header-label {
+  display: inline-block;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+@media (min-width: 640px) {
+  #conn-status {
+    max-width: none;
+  }
+  #auth-header-label {
+    max-width: 200px;
+  }
+}
+.stadium-box {
+  aspect-ratio: 4 / 3;
+  min-height: 230px;
+  max-height: 70vh;
+}
+@media (min-width: 640px) {
+  .stadium-box {
+    aspect-ratio: 2 / 1;
+  }
+}
+#canvas-last-event {
+  max-width: calc(100% - 1.25rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#event-banner-text {
+  max-width: 92%;
+  text-align: center;
+}
+.tab-btn {
+  min-width: 0 !important;
+  padding-left: 0.25rem !important;
+  padding-right: 0.25rem !important;
+}
+@media (max-width: 380px) {
+  .tab-btn {
+    font-size: 11px !important;
+  }
+}
+.chat-box {
+  height: min(380px, 62vh);
+  min-height: 280px;
+}
+input {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+#striker-name,
+#nonstriker-name,
+#bowler-name {
+  overflow-wrap: anywhere;
+}

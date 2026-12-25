@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <!-- Custom Colored Cricket SVG Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%2310b981' stroke-width='2.5'/%3E%3Crect x='16' y='16' width='4.5' height='34' rx='2' fill='%23e2e8f0'/%3E%3Crect x='24' y='16' width='4.5' height='34' rx='2' fill='%23e2e8f0'/%3E%3Crect x='32' y='16' width='4.5' height='34' rx='2' fill='%23e2e8f0'/%3E%3Crect x='15.5' y='12' width='10' height='3' rx='1.5' fill='%2310b981'/%3E%3Crect x='27' y='12' width='10' height='3' rx='1.5' fill='%2310b981'/%3E%3Cg transform='rotate(24 44 32)'%3E%3Crect x='42' y='10' width='4' height='13' rx='2' fill='%2310b981'/%3E%3Crect x='39' y='22' width='10' height='27' rx='3' fill='%23f59e0b'/%3E%3Crect x='43' y='24' width='2' height='22' rx='1' fill='%23fde68a'/%3E%3C/g%3E%3Ccircle cx='21' cy='45' r='9.5' fill='%23ef4444' stroke='%230f172a' stroke-width='2'/%3E%3Cpath d='M15 42 Q21 45 27 48' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-dasharray='2.2 1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <title>Krikbuzz Live</title>
+
+    <!-- Tailwind CSS CDN & Google Fonts (Inter + JetBrains Mono) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind Theme Configuration -->
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+            colors: {
+              slate: { 950: "#020617" },
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- External Custom Stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body
+    class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200"
+  >
+    <!-- Global Toast Notification Container -->
+    <div
+      id="toast-container"
+      class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"
+      aria-live="polite"
+    ></div>
+
+    <!-- Authentication Modal (Login / Signup for Fan & Admin) -->
+    <div
+      id="auth-modal"
+      class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-start justify-center p-4 overflow-y-auto hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+    >
+      <div
+        class="glass-strong rounded-2xl w-full max-w-md my-auto p-5 sm:p-6 shadow-2xl space-y-4 border border-emerald-400/25 animate-feed"
+      >
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2
+              id="auth-modal-title"
+              class="text-lg font-extrabold text-white tracking-tight"
+            >
+              Welcome to Krikbuzz <span class="text-emerald-400">Live</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Sign in or create a fan account to chat, predict &amp; climb the
+              leaderboard.
+            </p>
+          </div>
+          <button
+            onclick="closeAuthModal()"
+            aria-label="Close authentication modal"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition text-sm font-bold"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Auth Mode Switcher -->
+        <div
+          class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-900/90 border border-white/10"
+        >
+          <button
+            id="auth-tab-login"
+            type="button"
+            onclick="switchAuthMode('login')"
+            class="py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition"
+          >
+            Log In
+          </button>
+          <button
+            id="auth-tab-signup"
+            type="button"
+            onclick="switchAuthMode('signup')"
+            class="py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition"
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <!-- Auth Form -->
+        <form
+          id="auth-form"
+          onsubmit="handleAuthSubmit(event)"
+          class="space-y-3"
+        >
+          <div id="auth-name-group" class="hidden space-y-1">
+            <label
+              for="auth-name"
+              class="text-[11px] font-semibold text-slate-300"
+              >Full Name</label
+            >
+            <input
+              id="auth-name"
+              type="text"
+              placeholder="e.g. Rahul Sharma"
+              class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+          <div class="space-y-1">
+            <label
+              for="auth-email"
+              class="text-[11px] font-semibold text-slate-300"
+              >Email Address</label
+            >
+            <input
+              id="auth-email"
+              type="email"
+              required
+              placeholder="fan@krikbuzz.live"
+              class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+          <div class="space-y-1">
+            <label
+              for="auth-password"
+              class="text-[11px] font-semibold text-slate-300"
+              >Password</label
+            >
+            <input
+              id="auth-password"
+              type="password"
+              required
+              minlength="4"
+              placeholder="••••••••"
+              class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+
+          <p
+            id="auth-error"
+            class="hidden text-xs text-rose-400 bg-rose-950/60 border border-rose-500/30 rounded-lg px-3 py-2"
+          ></p>
+
+          <button
+            id="auth-submit-btn"
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-500/20"
+          >
+            Log In
+          </button>
+        </form>
+
+        <!-- Admin Quick-Fill & Guest Access -->
+        <div
+          class="pt-3 border-t border-white/10 space-y-2 text-[11px] text-slate-400"
+        >
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 rounded-xl px-3 py-2 border border-white/5"
+          >
+            <span
+              >Admin Demo:
+              <strong class="text-amber-300 font-mono"
+                >admin@krikbuzz.live</strong
+              >
+              / <strong class="text-amber-300 font-mono">admin123</strong></span
+            >
+            <button
+              type="button"
+              onclick="fillAdminCreds()"
+              class="px-2 py-1 rounded-md bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 font-bold shrink-0"
+            >
+              Fill
+            </button>
+          </div>
+          <button
+            type="button"
+            onclick="closeAuthModal()"
+            class="w-full py-1.5 text-center text-slate-400 hover:text-slate-200 transition"
+          >
+            Continue watching as Guest (Read-only)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Single-Line Sticky Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass border-b border-white/10">
+      <div
+        class="max-w-3xl mx-auto px-2.5 sm:px-4 h-14 flex flex-nowrap items-center justify-between gap-2"
+      >
+        <!-- Brand Logo + Live WebSocket Status -->
+        <div class="flex items-center gap-2 min-w-0">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 64 64"
+            class="w-8 h-8 rounded-lg shadow-lg shadow-emerald-500/20 shrink-0"
+          >
+            <rect width="64" height="64" rx="14" fill="#0f172a" />
+            <rect
+              x="2"
+              y="2"
+              width="60"
+              height="60"
+              rx="12"
+              fill="none"
+              stroke="#10b981"
+              stroke-width="2.5"
+            />
+            <rect x="16" y="16" width="4.5" height="34" rx="2" fill="#e2e8f0" />
+            <rect x="24" y="16" width="4.5" height="34" rx="2" fill="#e2e8f0" />
+            <rect x="32" y="16" width="4.5" height="34" rx="2" fill="#e2e8f0" />
+            <rect
+              x="15.5"
+              y="12"
+              width="10"
+              height="3"
+              rx="1.5"
+              fill="#10b981"
+            />
+            <rect x="27" y="12" width="10" height="3" rx="1.5" fill="#10b981" />
+            <g transform="rotate(24 44 32)">
+              <rect x="42" y="10" width="4" height="13" rx="2" fill="#10b981" />
+              <rect
+                x="39"
+                y="22"
+                width="10"
+                height="27"
+                rx="3"
+                fill="#f59e0b"
+              />
+              <rect x="43" y="24" width="2" height="22" rx="1" fill="#fde68a" />
+            </g>
+            <circle
+              cx="21"
+              cy="45"
+              r="9.5"
+              fill="#ef4444"
+              stroke="#0f172a"
+              stroke-width="2"
+            />
+            <path
+              d="M15 42 Q21 45 27 48"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="1.8"
+              stroke-dasharray="2.2 1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <div class="min-w-0">
+            <h1
+              class="text-sm sm:text-base font-extrabold tracking-tight leading-none truncate"
+            >
+              Krikbuzz <span class="text-emerald-400">Live</span>
+            </h1>
+            <div class="flex items-center gap-1 mt-0.5">
+              <span
+                id="conn-dot"
+                class="relative w-2 h-2 rounded-full bg-emerald-400 live-dot shrink-0"
+              ></span>
+              <span
+                id="conn-status"
+                class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 truncate"
+                >WS Live • seq #0</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Action Controls (Auth, Alerts, Offline Replay) -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="btn-auth"
+            onclick="handleAuthHeaderClick()"
+            aria-label="Sign in or log out"
+            class="px-2 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-300 transition flex items-center gap-1 max-w-[82px] sm:max-w-none"
+          >
+            <span
+              id="auth-role-dot"
+              class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"
+            ></span>
+            <span id="auth-header-label" class="truncate">Sign In</span>
+          </button>
+
+          <button
+            id="btn-notify"
+            onclick="toggleNotifications()"
+            aria-label="Toggle wicket push notifications"
+            class="p-1.5 sm:p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-slate-300 transition flex items-center gap-1.5 text-xs font-medium shrink-0"
+          >
+            <svg
+              id="notify-icon"
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+              />
+            </svg>
+            <span class="hidden sm:inline" id="notify-label">Alerts Off</span>
+          </button>
+
+          <button
+            id="btn-offline"
+            onclick="toggleOffline()"
+            aria-label="Simulate network disconnect and reconnect replay"
+            class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-amber-300 transition flex items-center gap-1.5 shrink-0"
+          >
+            <svg
+              class="w-4 h-4 sm:w-3.5 sm:h-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"
+              />
+            </svg>
+            <span id="offline-label" class="hidden sm:inline"
+              >Simulate Offline</span
+            >
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Match Centre Layout -->
+    <main
+      class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-3 space-y-3 pb-12"
+    >
+      <!-- 1. 2D Cricket Stadium Canvas Visualizer + Playback/Admin Controls -->
+      <section
+        aria-label="Live Cricket Stadium Visualizer"
+        class="glass rounded-2xl overflow-hidden shadow-2xl relative"
+      >
+        <div class="relative w-full stadium-box bg-slate-900">
+          <canvas id="stadium-canvas" class="w-full h-full block"></canvas>
+          <div
+            id="event-banner"
+            class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-300 scale-90"
+          >
+            <div
+              id="event-banner-text"
+              class="px-6 py-2 rounded-2xl font-black text-3xl sm:text-5xl tracking-tight uppercase shadow-2xl border-2 backdrop-blur-md"
+            >
+              SIX!
+            </div>
+          </div>
+          <div
+            class="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 border border-white/10 backdrop-blur-md text-[10px] sm:text-xs font-semibold"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span class="text-slate-200">IND vs AUS • On-Ground Live</span>
+          </div>
+          <div
+            id="canvas-last-event"
+            class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-slate-950/75 border border-white/10 backdrop-blur-md text-[10px] sm:text-xs font-mono text-emerald-300"
+          >
+            Waiting for delivery...
+          </div>
+        </div>
+
+        <div
+          class="px-3 py-2 bg-slate-950/80 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <div class="flex items-center gap-1.5">
+            <button
+              id="btn-play-pause"
+              onclick="togglePlayPause()"
+              class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold flex items-center gap-1 transition"
+            >
+              <span id="play-pause-icon">⏸</span>
+              <span id="play-pause-text">Pause</span>
+            </button>
+            <button
+              id="btn-speed"
+              onclick="toggleSpeed()"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 font-semibold transition"
+            >
+              Speed: <span id="speed-text" class="text-emerald-400">1x</span>
+            </button>
+          </div>
+          <!-- Admin-Only Simulation Triggers -->
+          <div id="admin-controls" class="hidden flex items-center gap-1.5">
+            <span
+              class="text-[10px] uppercase tracking-wider text-slate-400 hidden sm:inline"
+              >Admin:</span
+            >
+            <button
+              onclick="adminTrigger('W')"
+              class="px-2 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-bold transition"
+            >
+              +Wicket
+            </button>
+            <button
+              onclick="adminTrigger(4)"
+              class="px-2 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-bold transition"
+            >
+              +4
+            </button>
+            <button
+              onclick="adminTrigger(6)"
+              class="px-2 py-1 rounded-md bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/40 text-teal-300 font-bold transition"
+            >
+              +6
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Live Scoreboard Card (Score, CRR/RRR, Recent Balls, Batters & Bowler) -->
+      <section
+        aria-label="Live Scoreboard"
+        class="glass-strong rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span
+                id="innings-badge"
+                class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider"
+                >1st Innings</span
+              >
+              <span
+                id="batting-team"
+                class="text-sm sm:text-base font-bold text-white"
+                >IND</span
+              >
+              <span class="text-xs text-slate-400"
+                >vs <span id="bowling-team">AUS</span></span
+              >
+            </div>
+            <div class="flex items-baseline gap-2.5 mt-1">
+              <div
+                id="score-main"
+                class="text-3xl sm:text-4xl font-black font-mono tracking-tight text-white"
+              >
+                0/0
+              </div>
+              <div
+                id="overs-main"
+                class="text-sm sm:text-base font-mono text-slate-400"
+              >
+                (0.0 / 5.0 ov)
+              </div>
+            </div>
+          </div>
+          <div class="text-right space-y-1 shrink-0">
+            <div class="text-xs text-slate-400">
+              CRR
+              <span id="crr-val" class="font-mono font-bold text-emerald-400"
+                >0.00</span
+              >
+            </div>
+            <div id="rrr-container" class="hidden text-xs text-slate-400">
+              RRR
+              <span id="rrr-val" class="font-mono font-bold text-amber-400"
+                >0.00</span
+              >
+            </div>
+            <div
+              id="target-container"
+              class="hidden text-[11px] font-semibold text-amber-300"
+            >
+              Target: <span id="target-val">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2 border-t border-white/10">
+          <span
+            class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0"
+            >Recent:</span
+          >
+          <div
+            id="recent-balls"
+            class="flex items-center gap-1.5 overflow-x-auto py-0.5"
+          >
+            <span class="text-xs text-slate-500 italic">Match starting...</span>
+          </div>
+        </div>
+
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-white/10 text-xs"
+        >
+          <div
+            class="bg-slate-950/60 rounded-xl p-2.5 border border-white/5 space-y-1.5"
+          >
+            <div
+              class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 font-semibold"
+            >
+              <span>Batters</span><span>R (B)</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span
+                class="font-semibold text-emerald-300 flex items-center gap-1"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="striker-name">R. Sharma</span>*
+              </span>
+              <span id="striker-stats" class="font-mono text-white">0 (0)</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-300">
+              <span id="nonstriker-name">V. Kohli</span>
+              <span id="nonstriker-stats" class="font-mono">0 (0)</span>
+            </div>
+          </div>
+          <div
+            class="bg-slate-950/60 rounded-xl p-2.5 border border-white/5 flex flex-col justify-between"
+          >
+            <div
+              class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 font-semibold"
+            >
+              <span>Bowler</span><span>O-R-W</span>
+            </div>
+            <div class="flex items-center justify-between my-auto pt-1">
+              <span id="bowler-name" class="font-semibold text-white"
+                >P. Cummins</span
+              >
+              <span id="bowler-stats" class="font-mono text-amber-300"
+                >0.0 - 0 - 0</span
+              >
+            </div>
+            <div class="text-[10px] text-slate-400 flex justify-between pt-1">
+              <span
+                >Econ:
+                <span id="bowler-econ" class="font-mono text-slate-200"
+                  >0.00</span
+                ></span
+              >
+              <span id="match-status-pill" class="text-emerald-400 font-medium"
+                >In Play</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Offline Disconnect / Replay Banner -->
+      <div
+        id="offline-banner"
+        class="hidden glass rounded-xl p-3 border border-amber-400/40 bg-amber-950/30 flex items-center justify-between gap-2 text-xs"
+      >
+        <div class="flex items-center gap-2">
+          <span
+            class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"
+          ></span>
+          <div>
+            <p class="font-bold text-amber-300">
+              Network Disconnected (Simulated)
+            </p>
+            <p class="text-amber-100/80">
+              Buffering live balls on server... Missed:
+              <span id="buffered-count" class="font-mono font-bold">0</span>
+            </p>
+          </div>
+        </div>
+        <button
+          onclick="toggleOffline()"
+          class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold transition shrink-0"
+        >
+          Reconnect
+        </button>
+      </div>
+
+      <!-- 4. Match Centre Tab Navigation -->
+      <nav
+        role="tablist"
+        aria-label="Match Centre Tabs"
+        class="glass rounded-xl p-1 flex gap-1 overflow-x-auto"
+      >
+        <button
+          role="tab"
+          aria-selected="true"
+          data-tab="feed"
+          onclick="switchTab('feed')"
+          class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-lg text-xs font-bold transition bg-emerald-500 text-slate-950 shadow-sm"
+        >
+          Feed
+        </button>
+        <button
+          role="tab"
+          aria-selected="false"
+          data-tab="predict"
+          onclick="switchTab('predict')"
+          class="tab-btn flex-1 min-w-[78px] py-2 px-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition"
+        >
+          Predict
+        </button>
+        <button
+          role="tab"
+          aria-selected="false"
+          data-tab="leaderboard"
+          onclick="switchTab('leaderboard')"
+          class="tab-btn flex-1 min-w-[84px] py-2 px-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition"
+        >
+          Board
+        </button>
+        <button
+          role="tab"
+          aria-selected="false"
+          data-tab="chat"
+          onclick="switchTab('chat')"
+          class="tab-btn flex-1 min-w-[70px] py-2 px-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition"
+        >
+          Chat
+        </button>
+        <button
+          role="tab"
+          aria-selected="false"
+          data-tab="ask"
+          onclick="switchTab('ask')"
+          class="tab-btn flex-1 min-w-[72px] py-2 px-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition"
+        >
+          Ask AI
+        </button>
+      </nav>
+
+      <!-- 5. Tab Content Panels -->
+      <div id="tab-panels" class="space-y-3">
+        <!-- Ball-by-Ball Feed & AI Commentary -->
+        <section id="panel-feed" role="tabpanel" class="space-y-2.5">
+          <div id="innings-summary-container"></div>
+          <div id="feed-list" class="space-y-2">
+            <div
+              class="glass rounded-xl p-6 text-center text-slate-400 text-sm"
+            >
+              Waiting for the first delivery...
+            </div>
+          </div>
+        </section>
+
+        <!-- Over Run & Bonus Event Predictions -->
+        <section id="panel-predict" role="tabpanel" class="hidden space-y-3">
+          <div class="glass rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-white">
+                  Predict Next Over Runs
+                </h2>
+                <p class="text-xs text-slate-400">
+                  One pick per over • +10 exact, +3 adjacent bucket
+                </p>
+              </div>
+              <span
+                id="pred-over-badge"
+                class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-mono text-xs font-bold"
+              >
+                Over 2
+              </span>
+            </div>
+
+            <div
+              id="pred-status-bar"
+              class="text-xs px-3 py-2 rounded-lg bg-slate-900/80 border border-white/10 text-slate-300 flex flex-wrap gap-x-3 gap-y-1 items-center justify-between"
+            >
+              <span
+                >Status: <strong class="text-emerald-400">Open</strong></span
+              >
+              <span
+                >Your Score:
+                <strong id="user-pred-score" class="font-mono text-white"
+                  >0 pts</strong
+                ></span
+              >
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                onclick="submitPrediction('0-5')"
+                data-bucket="0-5"
+                class="pred-bucket-btn py-4 px-2 rounded-xl border border-white/10 bg-slate-900/70 hover:border-emerald-400/50 hover:bg-emerald-500/10 transition text-center space-y-1"
+              >
+                <div class="text-lg font-black font-mono text-white">0-5</div>
+                <div class="text-[10px] text-slate-400 uppercase font-semibold">
+                  Low Over
+                </div>
+              </button>
+              <button
+                onclick="submitPrediction('6-10')"
+                data-bucket="6-10"
+                class="pred-bucket-btn py-4 px-2 rounded-xl border border-white/10 bg-slate-900/70 hover:border-emerald-400/50 hover:bg-emerald-500/10 transition text-center space-y-1"
+              >
+                <div class="text-lg font-black font-mono text-white">6-10</div>
+                <div class="text-[10px] text-slate-400 uppercase font-semibold">
+                  Par Over
+                </div>
+              </button>
+              <button
+                onclick="submitPrediction('11+')"
+                data-bucket="11+"
+                class="pred-bucket-btn py-4 px-2 rounded-xl border border-white/10 bg-slate-900/70 hover:border-emerald-400/50 hover:bg-emerald-500/10 transition text-center space-y-1"
+              >
+                <div class="text-lg font-black font-mono text-white">11+</div>
+                <div class="text-[10px] text-slate-400 uppercase font-semibold">
+                  Big Over
+                </div>
+              </button>
+            </div>
+
+            <div class="pt-3 border-t border-white/10 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-white">
+                  Bonus Event Pick
+                  <span class="text-emerald-400 font-normal"
+                    >(+5 pts each)</span
+                  >
+                </h3>
+                <span class="text-[10px] text-slate-400"
+                  >Will this happen in the over?</span
+                >
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  onclick="toggleSpecialPrediction('four')"
+                  data-special="four"
+                  class="pred-special-btn py-2.5 px-2 rounded-xl border border-white/10 bg-slate-900/70 hover:border-teal-400/50 hover:bg-teal-500/10 transition text-center space-y-0.5"
+                >
+                  <div class="text-sm font-black text-teal-300">FOUR (4)</div>
+                  <div class="text-[10px] text-slate-400">Hit a 4</div>
+                </button>
+                <button
+                  onclick="toggleSpecialPrediction('six')"
+                  data-special="six"
+                  class="pred-special-btn py-2.5 px-2 rounded-xl border border-white/10 bg-slate-900/70 hover:border-emerald-400/50 hover:bg-emerald-500/10 transition text-center space-y-0.5"
+                >
+                  <div class="text-sm font-black text-emerald-300">SIX (6)</div>
+                  <div class="text-[10px] text-slate-400">Hit a 6</div>
+                </button>
+                <button
+                  onclick="toggleSpecialPrediction('out')"
+                  data-special="out"
+                  class="pred-special-btn py-2.5 px-2 rounded-xl border border-white/10 bg-slate-900/70 hover:border-amber-400/50 hover:bg-amber-500/10 transition text-center space-y-0.5"
+                >
+                  <div class="text-sm font-black text-amber-300">OUT (W)</div>
+                  <div class="text-[10px] text-slate-400">A Wicket</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-slate-400"
+            >
+              Your Prediction History
+            </h3>
+            <div id="pred-history" class="space-y-1.5 text-xs text-slate-400">
+              <p class="italic">No predictions submitted yet.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Fan Leaderboard -->
+        <section id="panel-leaderboard" role="tabpanel" class="hidden">
+          <div class="glass rounded-2xl overflow-hidden">
+            <div
+              class="px-4 py-3 border-b border-white/10 flex items-center justify-between"
+            >
+              <h2 class="text-sm font-bold text-white">Live Fan Leaderboard</h2>
+              <span
+                class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400"
+                >Updated every over</span
+              >
+            </div>
+            <div id="leaderboard-list" class="divide-y divide-white/5"></div>
+          </div>
+        </section>
+
+        <!-- Moderated Live Fan Chat (Backend AI + 30s Mute Lock) -->
+        <section id="panel-chat" role="tabpanel" class="hidden space-y-2.5">
+          <div class="glass rounded-2xl flex flex-col chat-box overflow-hidden">
+            <div
+              class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between bg-slate-950/40"
+            >
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <h2 class="text-sm font-bold text-white">Live Fan Chat</h2>
+              </div>
+              <span
+                id="rate-limit-badge"
+                class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10"
+              >
+                5/5 msgs left (10s)
+              </span>
+            </div>
+
+            <!-- Moderation Block Alert Banner -->
+            <div
+              id="chat-mod-banner"
+              class="hidden px-3 py-2 bg-rose-950/80 border-b border-rose-500/40 text-xs text-rose-200 flex items-center justify-between"
+            >
+              <span id="chat-mod-text"
+                ><strong>Blocked:</strong> Abusive language is not allowed.</span
+              >
+              <button
+                onclick="
+                  document
+                    .getElementById('chat-mod-banner')
+                    .classList.add('hidden')
+                "
+                class="text-rose-300 font-bold ml-2"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div
+              id="chat-messages"
+              class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"
+            ></div>
+
+            <form
+              onsubmit="sendChatMessage(event)"
+              class="p-2.5 border-t border-white/10 bg-slate-950/60 flex gap-2"
+            >
+              <input
+                id="chat-input"
+                type="text"
+                maxlength="140"
+                placeholder="Cheer for your team..."
+                class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed"
+              />
+              <button
+                type="submit"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Send
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Grounded AI Match Q&A + Voice Input -->
+        <section id="panel-ask" role="tabpanel" class="hidden space-y-3">
+          <div class="glass rounded-2xl p-4 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <span
+                  class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold"
+                  >GROUNDED AI</span
+                >
+                Ask the Match
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Answers strictly from live stored match data. Refuses unknown
+                questions.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                onclick="quickAsk('Who is the top scorer?')"
+                class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] text-slate-200 transition"
+              >
+                Who is the top scorer?
+              </button>
+              <button
+                onclick="quickAsk('What is the run rate?')"
+                class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] text-slate-200 transition"
+              >
+                What is the run rate?
+              </button>
+              <button
+                onclick="quickAsk('Who took the most wickets?')"
+                class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] text-slate-200 transition"
+              >
+                Who took the most wickets?
+              </button>
+              <button
+                onclick="quickAsk('Who will win the World Cup?')"
+                class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] text-amber-300 transition"
+              >
+                Test Guardrail
+              </button>
+            </div>
+
+            <form onsubmit="handleAskSubmit(event)" class="flex gap-2">
+              <input
+                id="ask-input"
+                type="text"
+                placeholder="Ask about scores, wickets, run rate..."
+                class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+              />
+              <button
+                id="btn-voice"
+                type="button"
+                onclick="startVoiceAsk()"
+                aria-label="Voice Ask the Match"
+                class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-emerald-400 transition shrink-0"
+                title="Voice Search"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+                  />
+                </svg>
+              </button>
+              <button
+                type="submit"
+                class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shrink-0"
+              >
+                Ask
+              </button>
+            </form>
+
+            <div
+              id="ask-history"
+              class="space-y-2 pt-2 border-t border-white/10 max-h-[260px] overflow-y-auto"
+            >
+              <p class="text-xs text-slate-500 italic">
+                Ask a question above or tap the microphone icon.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- External Application JavaScript -->
+    <script src="app.js"></script>
+  </body>
+</html>

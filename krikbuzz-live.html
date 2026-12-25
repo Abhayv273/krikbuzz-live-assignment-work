@@ -6,7 +6,15 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>Krikbuzz Live | IND vs AUS - Real-Time Match Centre</title>
+    <!-- Custom Colored Cricket SVG Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%2310b981' stroke-width='2.5'/%3E%3Crect x='16' y='16' width='4.5' height='34' rx='2' fill='%23e2e8f0'/%3E%3Crect x='24' y='16' width='4.5' height='34' rx='2' fill='%23e2e8f0'/%3E%3Crect x='32' y='16' width='4.5' height='34' rx='2' fill='%23e2e8f0'/%3E%3Crect x='15.5' y='12' width='10' height='3' rx='1.5' fill='%2310b981'/%3E%3Crect x='27' y='12' width='10' height='3' rx='1.5' fill='%2310b981'/%3E%3Cg transform='rotate(24 44 32)'%3E%3Crect x='42' y='10' width='4' height='13' rx='2' fill='%2310b981'/%3E%3Crect x='39' y='22' width='10' height='27' rx='3' fill='%23f59e0b'/%3E%3Crect x='43' y='24' width='2' height='22' rx='1' fill='%23fde68a'/%3E%3C/g%3E%3Ccircle cx='21' cy='45' r='9.5' fill='%23ef4444' stroke='%230f172a' stroke-width='2'/%3E%3Cpath d='M15 42 Q21 45 27 48' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-dasharray='2.2 1.8' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <title>Krikbuzz Live</title>
+
+    <!-- Tailwind CSS CDN & Google Fonts (Inter + JetBrains Mono) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,6 +23,7 @@
       rel="stylesheet"
     />
 
+    <!-- Tailwind Theme Configuration -->
     <script>
       tailwind.config = {
         darkMode: "class",
@@ -25,20 +34,24 @@
               mono: ["JetBrains Mono", "monospace"],
             },
             colors: {
-              slate: {
-                950: "#020617",
-              },
+              slate: { 950: "#020617" },
             },
           },
         },
       };
     </script>
+
+    <!-- Glassmorphism, Animations & Mobile Responsive Layout Rules -->
     <style>
       body {
         background-color: #020617;
         color: #f8fafc;
         font-family: "Inter", sans-serif;
         -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
       }
       .glass {
         background: rgba(15, 23, 42, 0.72);
@@ -67,6 +80,7 @@
         background: #475569;
       }
 
+      /* Live indicator pulse animation */
       @keyframes pulse-ring {
         0% {
           transform: scale(0.8);
@@ -85,6 +99,8 @@
         background-color: #34d399;
         animation: pulse-ring 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
       }
+
+      /* Feed & chat entry animation */
       @keyframes slide-in-top {
         from {
           opacity: 0;
@@ -99,25 +115,12 @@
         animation: slide-in-top 0.35s ease-out forwards;
       }
 
-      /* ---- Responsive fixes (layout only) ---- */
-      html {
-        -webkit-text-size-adjust: 100%;
-      }
-      body {
-        overflow-x: hidden;
-      }
+      /* Safe-area & responsive container sizing */
       main {
         padding-bottom: calc(3rem + env(safe-area-inset-bottom)) !important;
       }
       header.sticky {
         padding-top: env(safe-area-inset-top);
-      }
-      .hdr-row {
-        min-height: 3.5rem;
-        flex-wrap: wrap;
-      }
-      .hdr-row > div:first-child {
-        min-width: 0;
       }
       #conn-status {
         display: block;
@@ -140,15 +143,6 @@
         }
         #auth-header-label {
           max-width: 200px;
-        }
-      }
-      @media (max-width: 359px) {
-        .hdr-row h1 {
-          font-size: 0.8rem;
-        }
-        #btn-notify,
-        #btn-offline {
-          padding: 0.4rem;
         }
       }
       .stadium-box {
@@ -202,17 +196,18 @@
       }
     </style>
   </head>
+
   <body
     class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200"
   >
-    <!-- Toast Container -->
+    <!-- Global Toast Notification Container -->
     <div
       id="toast-container"
       class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"
       aria-live="polite"
     ></div>
 
-    <!-- Login / Signup Modal (Primary Auth - M1) -->
+    <!-- Authentication Modal (Login / Signup for Fan & Admin) -->
     <div
       id="auth-modal"
       class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-start justify-center p-4 overflow-y-auto hidden"
@@ -245,6 +240,7 @@
           </button>
         </div>
 
+        <!-- Auth Mode Switcher -->
         <div
           class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-900/90 border border-white/10"
         >
@@ -266,6 +262,7 @@
           </button>
         </div>
 
+        <!-- Auth Form -->
         <form
           id="auth-form"
           onsubmit="handleAuthSubmit(event)"
@@ -328,6 +325,7 @@
           </button>
         </form>
 
+        <!-- Admin Quick-Fill & Guest Access -->
         <div
           class="pt-3 border-t border-white/10 space-y-2 text-[11px] text-slate-400"
         >
@@ -360,64 +358,111 @@
       </div>
     </div>
 
-    <!-- Top Navigation Bar -->
+    <!-- Single-Line Sticky Top Navigation Bar -->
     <header class="sticky top-0 z-40 glass border-b border-white/10">
       <div
-        class="max-w-3xl mx-auto px-3 sm:px-4 hdr-row flex items-center justify-between gap-2"
+        class="max-w-3xl mx-auto px-2.5 sm:px-4 h-14 flex flex-nowrap items-center justify-between gap-2"
       >
-        <div class="flex items-center gap-2.5">
-          <div
-            class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20"
+        <!-- Brand Logo + Live WebSocket Status -->
+        <div class="flex items-center gap-2 min-w-0">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 64 64"
+            class="w-8 h-8 rounded-lg shadow-lg shadow-emerald-500/20 shrink-0"
           >
-            <svg
-              class="w-5 h-5 text-slate-950"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path
-                d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 2a8 8 0 0 1 5.66 2.34L6.34 17.66A8 8 0 0 1 12 4zm0 16a8 8 0 0 1-5.66-2.34L17.66 6.34A8 8 0 0 1 12 20z"
+            <rect width="64" height="64" rx="14" fill="#0f172a" />
+            <rect
+              x="2"
+              y="2"
+              width="60"
+              height="60"
+              rx="12"
+              fill="none"
+              stroke="#10b981"
+              stroke-width="2.5"
+            />
+            <rect x="16" y="16" width="4.5" height="34" rx="2" fill="#e2e8f0" />
+            <rect x="24" y="16" width="4.5" height="34" rx="2" fill="#e2e8f0" />
+            <rect x="32" y="16" width="4.5" height="34" rx="2" fill="#e2e8f0" />
+            <rect
+              x="15.5"
+              y="12"
+              width="10"
+              height="3"
+              rx="1.5"
+              fill="#10b981"
+            />
+            <rect x="27" y="12" width="10" height="3" rx="1.5" fill="#10b981" />
+            <g transform="rotate(24 44 32)">
+              <rect x="42" y="10" width="4" height="13" rx="2" fill="#10b981" />
+              <rect
+                x="39"
+                y="22"
+                width="10"
+                height="27"
+                rx="3"
+                fill="#f59e0b"
               />
-            </svg>
-          </div>
-          <div>
+              <rect x="43" y="24" width="2" height="22" rx="1" fill="#fde68a" />
+            </g>
+            <circle
+              cx="21"
+              cy="45"
+              r="9.5"
+              fill="#ef4444"
+              stroke="#0f172a"
+              stroke-width="2"
+            />
+            <path
+              d="M15 42 Q21 45 27 48"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="1.8"
+              stroke-dasharray="2.2 1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <div class="min-w-0">
             <h1
-              class="text-sm sm:text-base font-extrabold tracking-tight leading-none"
+              class="text-sm sm:text-base font-extrabold tracking-tight leading-none truncate"
             >
               Krikbuzz <span class="text-emerald-400">Live</span>
             </h1>
-            <div class="flex items-center gap-1.5 mt-0.5">
+            <div class="flex items-center gap-1 mt-0.5">
               <span
                 id="conn-dot"
-                class="relative w-2 h-2 rounded-full bg-emerald-400 live-dot"
+                class="relative w-2 h-2 rounded-full bg-emerald-400 live-dot shrink-0"
               ></span>
               <span
                 id="conn-status"
-                class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400"
+                class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 truncate"
                 >WS Live • seq #0</span
               >
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Right Action Controls (Auth, Alerts, Offline Replay) -->
+        <div class="flex items-center gap-1.5 shrink-0">
           <button
             id="btn-auth"
             onclick="handleAuthHeaderClick()"
             aria-label="Sign in or log out"
-            class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-300 transition flex items-center gap-1.5"
+            class="px-2 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-300 transition flex items-center gap-1 max-w-[82px] sm:max-w-none"
           >
             <span
               id="auth-role-dot"
-              class="w-1.5 h-1.5 rounded-full bg-emerald-400"
+              class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"
             ></span>
-            <span id="auth-header-label">Sign In</span>
+            <span id="auth-header-label" class="truncate">Sign In</span>
           </button>
 
           <button
             id="btn-notify"
             onclick="toggleNotifications()"
             aria-label="Toggle wicket push notifications"
-            class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-slate-300 transition flex items-center gap-1.5 text-xs font-medium"
+            class="p-1.5 sm:p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-slate-300 transition flex items-center gap-1.5 text-xs font-medium shrink-0"
           >
             <svg
               id="notify-icon"
@@ -440,10 +485,10 @@
             id="btn-offline"
             onclick="toggleOffline()"
             aria-label="Simulate network disconnect and reconnect replay"
-            class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-amber-300 transition flex items-center gap-1.5"
+            class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-amber-300 transition flex items-center gap-1.5 shrink-0"
           >
             <svg
-              class="w-3.5 h-3.5"
+              class="w-4 h-4 sm:w-3.5 sm:h-3.5"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -463,11 +508,11 @@
       </div>
     </header>
 
-    <!-- Main Content -->
+    <!-- Main Match Centre Layout -->
     <main
       class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-3 space-y-3 pb-12"
     >
-      <!-- 1. Interactive 2D Realistic On-Ground Cricket Stadium Visualizer -->
+      <!-- 1. 2D Cricket Stadium Canvas Visualizer + Playback/Admin Controls -->
       <section
         aria-label="Live Cricket Stadium Visualizer"
         class="glass rounded-2xl overflow-hidden shadow-2xl relative"
@@ -519,6 +564,7 @@
               Speed: <span id="speed-text" class="text-emerald-400">1x</span>
             </button>
           </div>
+          <!-- Admin-Only Simulation Triggers -->
           <div id="admin-controls" class="hidden flex items-center gap-1.5">
             <span
               class="text-[10px] uppercase tracking-wider text-slate-400 hidden sm:inline"
@@ -546,7 +592,7 @@
         </div>
       </section>
 
-      <!-- 2. Live Scoreboard -->
+      <!-- 2. Live Scoreboard Card (Score, CRR/RRR, Recent Balls, Batters & Bowler) -->
       <section
         aria-label="Live Scoreboard"
         class="glass-strong rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3"
@@ -674,7 +720,7 @@
         </div>
       </section>
 
-      <!-- 3. Offline Replay Banner -->
+      <!-- 3. Offline Disconnect / Replay Banner -->
       <div
         id="offline-banner"
         class="hidden glass rounded-xl p-3 border border-amber-400/40 bg-amber-950/30 flex items-center justify-between gap-2 text-xs"
@@ -701,7 +747,7 @@
         </button>
       </div>
 
-      <!-- 4. Tabbed Navigation -->
+      <!-- 4. Match Centre Tab Navigation -->
       <nav
         role="tablist"
         aria-label="Match Centre Tabs"
@@ -754,9 +800,9 @@
         </button>
       </nav>
 
-      <!-- 5. Tab Panels -->
+      <!-- 5. Tab Content Panels -->
       <div id="tab-panels" class="space-y-3">
-        <!-- FEED TAB -->
+        <!-- Ball-by-Ball Feed & AI Commentary -->
         <section id="panel-feed" role="tabpanel" class="space-y-2.5">
           <div id="innings-summary-container"></div>
           <div id="feed-list" class="space-y-2">
@@ -768,7 +814,7 @@
           </div>
         </section>
 
-        <!-- PREDICTIONS TAB -->
+        <!-- Over Run & Bonus Event Predictions -->
         <section id="panel-predict" role="tabpanel" class="hidden space-y-3">
           <div class="glass rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
@@ -889,7 +935,7 @@
           </div>
         </section>
 
-        <!-- LEADERBOARD TAB -->
+        <!-- Live Fan Leaderboard -->
         <section id="panel-leaderboard" role="tabpanel" class="hidden">
           <div class="glass rounded-2xl overflow-hidden">
             <div
@@ -905,7 +951,7 @@
           </div>
         </section>
 
-        <!-- FAN CHAT TAB -->
+        <!-- Moderated Live Fan Chat (Backend AI + 30s Mute Lock) -->
         <section id="panel-chat" role="tabpanel" class="hidden space-y-2.5">
           <div class="glass rounded-2xl flex flex-col chat-box overflow-hidden">
             <div
@@ -923,13 +969,13 @@
               </span>
             </div>
 
+            <!-- Moderation Block Alert Banner -->
             <div
               id="chat-mod-banner"
               class="hidden px-3 py-2 bg-rose-950/80 border-b border-rose-500/40 text-xs text-rose-200 flex items-center justify-between"
             >
-              <span
-                ><strong>HTTP 422 Blocked:</strong> Message flagged by AI
-                moderation for abusive language.</span
+              <span id="chat-mod-text"
+                ><strong>Blocked:</strong> Abusive language is not allowed.</span
               >
               <button
                 onclick="
@@ -957,11 +1003,11 @@
                 type="text"
                 maxlength="140"
                 placeholder="Cheer for your team..."
-                class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               <button
                 type="submit"
-                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shrink-0"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Send
               </button>
@@ -969,7 +1015,7 @@
           </div>
         </section>
 
-        <!-- ASK THE MATCH TAB -->
+        <!-- Grounded AI Match Q&A + Voice Input -->
         <section id="panel-ask" role="tabpanel" class="hidden space-y-3">
           <div class="glass rounded-2xl p-4 space-y-3">
             <div>
@@ -1064,17 +1110,10 @@
     </main>
 
     <script>
+      // ==========================================
+      // 1. MATCH CONFIGURATION & CLIENT STATE
+      // ==========================================
       const MAX_OVERS = 5;
-      const ABUSIVE_WORDS = [
-        "idiot",
-        "stupid",
-        "trash",
-        "loser",
-        "hate",
-        "abuse",
-        "bastard",
-        "damn",
-      ];
 
       const TEAMS = {
         IND: {
@@ -1132,7 +1171,9 @@
       };
 
       const state = {
-        apiBase: "http://localhost:4000",
+        apiBase: window.location.origin.startsWith("http")
+          ? window.location.origin
+          : "http://localhost:4000",
         authMode: "login",
         user: null,
         token: null,
@@ -1176,6 +1217,9 @@
         notificationsEnabled: false,
       };
 
+      // ==========================================
+      // 2. UI HELPERS (OVERS FORMAT & TOASTS)
+      // ==========================================
       function formatOvers(legalBalls) {
         return `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`;
       }
@@ -1198,6 +1242,9 @@
         }, 3200);
       }
 
+      // ==========================================
+      // 3. INNINGS & 2D STADIUM CANVAS RENDERER
+      // ==========================================
       function initInnings(inningsNum) {
         state.innings = inningsNum;
         state.battingTeamKey = inningsNum === 1 ? "IND" : "AUS";
@@ -1233,7 +1280,6 @@
         updatePredictionUI();
       }
 
-      // 2D Realistic On-Ground Stadium Canvas
       const canvas = document.getElementById("stadium-canvas");
       const ctx = canvas.getContext("2d");
       const anim = {
@@ -1522,6 +1568,9 @@
         requestAnimationFrame(drawStadium);
       }
 
+      // ==========================================
+      // 4. BALL SIMULATOR, FEED & OFFLINE REPLAY
+      // ==========================================
       function generateMockAICommentary(ball) {
         if (ball.isWicket)
           return `${ball.bowler} strikes! ${ball.batterOut} departs after a sharp delivery.`;
@@ -1776,6 +1825,9 @@
         );
       }
 
+      // ==========================================
+      // 5. AUTHENTICATION (JWT API + LOCAL FALLBACK)
+      // ==========================================
       function openAuthModal(mode = "login") {
         switchAuthMode(mode);
         document.getElementById("auth-error").classList.add("hidden");
@@ -1854,22 +1906,22 @@
 
         if (!state.user) {
           label.textContent = "Sign In";
-          dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+          dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0";
           btn.className =
-            "px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-300 transition flex items-center gap-1.5";
+            "px-2 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-300 transition flex items-center gap-1 max-w-[82px] sm:max-w-none";
           adminBar.classList.add("hidden");
           return;
         }
 
         const isAdmin = state.user.role === "admin";
         const firstName = state.user.name.split(" ")[0];
-        label.textContent = `${firstName} (${isAdmin ? "Admin" : "Fan"}) • Out`;
+        label.textContent = `${firstName} (${isAdmin ? "Admin" : "Fan"})`;
         dot.className = isAdmin
-          ? "w-1.5 h-1.5 rounded-full bg-amber-400"
-          : "w-1.5 h-1.5 rounded-full bg-emerald-400";
+          ? "w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+          : "w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0";
         btn.className = isAdmin
-          ? "px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-semibold text-amber-300 transition flex items-center gap-1.5"
-          : "px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5";
+          ? "px-2 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-semibold text-amber-300 transition flex items-center gap-1 max-w-[96px] sm:max-w-none"
+          : "px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-slate-200 transition flex items-center gap-1 max-w-[96px] sm:max-w-none";
         adminBar.classList.toggle("hidden", !isAdmin);
       }
 
@@ -1907,77 +1959,19 @@
           }
           setAuthSession(data.user, data.token);
           showToast(
-            `Logged in as ${data.user.name} (${data.user.role.toUpperCase()}) via API!`,
+            `Logged in as ${data.user.name} (${data.user.role.toUpperCase()})!`,
             "info",
           );
           return;
         } catch {
-          let localUsers = {};
-          try {
-            localUsers = JSON.parse(
-              localStorage.getItem("kb_local_users") || "{}",
-            );
-          } catch {}
-
-          if (state.authMode === "signup") {
-            if (!name) {
-              errEl.textContent = "Please enter your name.";
-              errEl.classList.remove("hidden");
-              return;
-            }
-            if (localUsers[email] || email === "admin@krikbuzz.live") {
-              errEl.textContent = "Email already registered. Please log in.";
-              errEl.classList.remove("hidden");
-              return;
-            }
-            const user = {
-              id: "local-" + Date.now(),
-              name,
-              email,
-              role: "fan",
-            };
-            localUsers[email] = { ...user, password };
-            try {
-              localStorage.setItem(
-                "kb_local_users",
-                JSON.stringify(localUsers),
-              );
-            } catch {}
-            setAuthSession(user, "preview-jwt-token");
-            showToast(`Welcome, ${user.name}! Signed up as Fan.`, "info");
-          } else {
-            if (email === "admin@krikbuzz.live" && password === "admin123") {
-              setAuthSession(
-                { id: "u-admin", name: "Krikbuzz Admin", email, role: "admin" },
-                "preview-admin-jwt",
-              );
-              showToast(
-                "Logged in as Admin! Simulation controls unlocked.",
-                "info",
-              );
-              return;
-            }
-            const found = localUsers[email];
-            if (!found || found.password !== password) {
-              errEl.textContent =
-                "Invalid email or password. Sign up first or use Admin Demo.";
-              errEl.classList.remove("hidden");
-              return;
-            }
-            setAuthSession(
-              {
-                id: found.id,
-                name: found.name,
-                email: found.email,
-                role: found.role,
-              },
-              "preview-jwt-token",
-            );
-            showToast(`Welcome back, ${found.name}!`, "info");
-          }
+          errEl.textContent = "Server unreachable. Start backend with npm start.";
+          errEl.classList.remove("hidden");
         }
       }
 
+      // ==========================================
+      // 6. SCOREBOARD, FEED & SUMMARY RENDERERS
+      // ==========================================
       function updateScoreboardUI() {
         document.getElementById("innings-badge").textContent =
           state.innings === 1 ? "1st Innings" : "2nd Innings";
@@ -2112,6 +2106,9 @@
       `;
       }
 
+      // ==========================================
+      // 7. PREDICTIONS & LEADERBOARD ENGINE
+      // ==========================================
       function getNextOverToPredict() {
         return Math.min(MAX_OVERS, Math.floor(state.legalBalls / 6) + 2);
       }
@@ -2301,6 +2298,9 @@
           .join("");
       }
 
+      // ==========================================
+      // 8. LIVE FAN CHAT + 30-SECOND MUTE LOCK
+      // ==========================================
       function appendChat(user, text, isYou = false) {
         const box = document.getElementById("chat-messages");
         const div = document.createElement("div");
@@ -2313,45 +2313,109 @@
         box.scrollTop = box.scrollHeight;
       }
 
-      function sendChatMessage(e) {
+      // Locks chat input & Send button with a 30s countdown when user is muted
+      function startChatMuteLock(seconds = 30) {
+        const input = document.getElementById("chat-input");
+        const btn = input
+          ?.closest("form")
+          ?.querySelector('button[type="submit"]');
+        let left = seconds;
+
+        clearInterval(window._chatMuteInterval);
+        if (input) {
+          input.disabled = true;
+          input.value = "";
+          input.placeholder = `Blocked for abusive language (${left}s)...`;
+        }
+        if (btn) btn.disabled = true;
+
+        window._chatMuteInterval = setInterval(() => {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(window._chatMuteInterval);
+            if (input) {
+              input.disabled = false;
+              input.placeholder = "Cheer for your team...";
+            }
+            if (btn) btn.disabled = false;
+            const banner = document.getElementById("chat-mod-banner");
+            if (banner) banner.classList.add("hidden");
+          } else if (input) {
+            input.placeholder = `Blocked for abusive language (${left}s)...`;
+          }
+        }, 1000);
+      }
+
+      // Sends chat message strictly to backend moderation API (/api/matches/demo/chat)
+      async function sendChatMessage(e) {
         e.preventDefault();
         if (!state.user) {
           showToast("Please log in or sign up to send chat messages!", "warn");
           openAuthModal("login");
           return;
         }
+
         const input = document.getElementById("chat-input");
         const text = input.value.trim();
         if (!text) return;
 
-        const now = Date.now();
-        state.chatTimestamps = state.chatTimestamps.filter(
-          (ts) => now - ts < 10000,
-        );
-        if (state.chatTimestamps.length >= 5) {
-          showToast(
-            "Rate limit reached (5 msgs / 10s). Wait a moment.",
-            "warn",
+        const token = state.token || "";
+
+        try {
+          const res = await fetch(`${state.apiBase}/api/matches/demo/chat`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({ text }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            if (res.status === 422 || res.status === 429) {
+              const banner = document.getElementById("chat-mod-banner");
+              const bannerText = document.getElementById("chat-mod-text");
+              if (banner && bannerText) {
+                bannerText.textContent =
+                  data.error || "Message blocked by moderation.";
+                banner.classList.remove("hidden");
+              }
+              showToast(data.error || "Message blocked!", "error");
+              // Extract remaining seconds if server sent "in Xs", else default 30s
+              const matchSec = String(data.error || "").match(/(\d+)s/);
+              startChatMuteLock(matchSec ? Number(matchSec[1]) : 30);
+            } else if (res.status === 401) {
+              showToast("Session expired. Please sign in again.", "warn");
+              openAuthModal("login");
+            } else {
+              showToast(data.error || "Failed to send message.", "error");
+            }
+            return;
+          }
+
+          // Approved message: clear banner, update rate limit badge & render
+          const banner = document.getElementById("chat-mod-banner");
+          if (banner) banner.classList.add("hidden");
+
+          const now = Date.now();
+          state.chatTimestamps = state.chatTimestamps.filter(
+            (ts) => now - ts < 10000,
           );
-          return;
+          state.chatTimestamps.push(now);
+          const remaining = Math.max(0, 5 - state.chatTimestamps.length);
+          document.getElementById("rate-limit-badge").textContent =
+            `${remaining}/5 msgs left (10s)`;
+
+          appendChat(state.user.name, text, true);
+          input.value = "";
+        } catch {
+          showToast("Network error while sending message.", "error");
         }
-
-        const lower = text.toLowerCase();
-        if (ABUSIVE_WORDS.some((w) => lower.includes(w))) {
-          document.getElementById("chat-mod-banner").classList.remove("hidden");
-          showToast("HTTP 422: Message blocked by AI moderation.", "error");
-          return;
-        }
-
-        state.chatTimestamps.push(now);
-        const remaining = Math.max(0, 5 - state.chatTimestamps.length);
-        document.getElementById("rate-limit-badge").textContent =
-          `${remaining}/5 msgs left (10s)`;
-
-        appendChat(state.user.name, text, true);
-        input.value = "";
       }
 
+      // Simulated ambient fan chat messages
       setInterval(() => {
         const msgs = [
           ["RohitFan", "What a shot! 🔥"],
@@ -2363,6 +2427,9 @@
         appendChat(pick[0], pick[1], false);
       }, 6500);
 
+      // ==========================================
+      // 9. GROUNDED AI Q&A + VOICE SEARCH
+      // ==========================================
       function answerFromMatchData(q) {
         const lower = q.toLowerCase();
         if (
@@ -2449,6 +2516,9 @@
           showToast("Could not capture voice. Try typing.", "warn");
       }
 
+      // ==========================================
+      // 10. TABS, PLAYBACK CONTROLS & APP INIT
+      // ==========================================
       function switchTab(tabId) {
         document.querySelectorAll(".tab-btn").forEach((btn) => {
           const active = btn.dataset.tab === tabId;
