@@ -2,8 +2,10 @@
 
 **Krikbuzz Live** is a live, mobile-first cricket web application where fans can watch ball-by-ball match updates in real time, see a 2D live cricket stadium, predict runs for each over to win points, chat safely with other fans, and ask an AI assistant questions about the ongoing match.
 
-> **🌐 Live App:** `https://<YOUR-RENDER-URL>.onrender.com`  
-> **🩺 Server Health Check:** `https://<YOUR-RENDER-URL>.onrender.com/api/health`
+> **🌐 Live App:** https://krikbuzz-live-assignment-work.onrender.com/
+>
+> 
+> **🩺 Server Health Check:** https://krikbuzz-live-assignment-work.onrender.com/api/health
 
 ---
 
